@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Completed Tasks</h2>
+
+<a href="{% url 'task_list' %}">Back to Dashboard</a>
+<hr>
+
+{% for task in tasks %}
+    <div class="card">
+        <h3>{{ task.title }}</h3>
+        <p><strong>Type:</strong> {{ task.task_type }}</p>
+        <p><strong>Deadline:</strong> {{ task.deadline }}</p>
+        <p><strong>Estimated Hours:</strong> {{ task.estimated_hours }}</p>
+        <p><strong>Status:</strong> Completed ✅</p>
+    </div>
+{% empty %}
+    <p>No completed tasks yet 🎯</p>
+{% endfor %}
+{% endblock %}

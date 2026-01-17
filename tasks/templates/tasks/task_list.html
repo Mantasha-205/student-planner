@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% load tz %}
+
+{% block content %}
+
+<!-- 🧠 SMART AI SUGGESTION (PHASE 19) -->
+{% if recommended_task %}
+<div class="card" style="border-left:6px solid #4CAF50;">
+    <h3>🧠 Smart Suggestion</h3>
+
+    <p>
+        You should work on
+        <strong>{{ recommended_task.title }}</strong>
+    </p>
+
+    <p>
+        ⏳ Estimated time:
+        <strong>{{ recommended_task.estimated_hours }} hrs</strong>
+    </p>
+
+    <p>
+        📅 Deadline:
+        <strong>{{ recommended_task.deadline }}</strong>
+    </p>
+
+    <p style="color:#555;">
+        Reason:
+        {% if recommended_task.deadline < now %}
+            Overdue task
+        {% elif recommended_task.priority == "HIGH" %}
+            High priority & urgent
+        {% else %}
+            Important upcoming task
+        {% endif %}
+    </p>
+</div>
+<hr>
+{% endif %}
+
+<!-- 🔔 SMART IN-APP REMINDERS -->
+{% if reminders %}
+    {% for reminder in reminders %}
+        <div class="card
+            {% if reminder.type == 'danger' %}high{% endif %}
+            {% if reminder.type == 'warning' %}medium{% endif %}">
+            <p><strong>{{ reminder.message }}</strong></p>
+        </div>
+    {% endfor %}
+    <hr>
+{% endif %}
+
+<!-- 🔥 DAILY STREAK -->
+<div class="card" style="text-align:center;">
+    <h3>🔥 Daily Streak</h3>
+
+    {% if streak > 0 %}
+        <p style="font-size:30px;"><strong>{{ streak }} day{{ streak|pluralize }}</strong></p>
+
+        {% if streak >= 7 %}
+            <p style="color:green;">🏆 Incredible consistency!</p>
+        {% elif streak >= 3 %}
+            <p style="color:orange;">👏 Keep the streak alive!</p>
+        {% else %}
+            <p>🚀 Great start — don’t break the chain.</p>
+        {% endif %}
+    {% else %}
+        <p style="color:#777;">No active streak yet</p>
+        <p>Complete a task today to start one 🔥</p>
+    {% endif %}
+</div>
+
+<!-- 📊 PRODUCTIVITY -->
+<div class="card">
+    <h3>📊 Your Productivity</h3>
+    <p>Total Tasks: <strong>{{ total_tasks }}</strong></p>
+    <p>Pending: <strong>{{ pending_count }}</strong></p>
+    <p>Completed: <strong>{{ completed_count }}</strong></p>
+</div>
+
+<a href="{% url 'add_task' %}" style="display:inline-block;margin-bottom:15px;">
+    ➕ Add New Task
+</a>
+
+<hr>
+
+<!-- 📅 WEEKLY INSIGHTS -->
+<div class="card">
+    <h3>📅 Weekly Insights</h3>
+
+    {% if weekly_task_count > 0 %}
+        <p>✅ Tasks completed this week: <strong>{{ weekly_task_count }}</strong></p>
+        <p>⏳ Estimated study hours: <strong>{{ weekly_hours }}</strong> hrs</p>
+
+        {% if weekly_task_count >= 5 %}
+            <p style="color:green;">🔥 Great consistency this week!</p>
+        {% elif weekly_task_count >= 2 %}
+            <p style="color:orange;">👍 Good progress — keep going.</p>
+        {% else %}
+            <p style="color:red;">⚠ Try to be more consistent next week.</p>
+        {% endif %}
+    {% else %}
+        <p>📉 No completed tasks this week yet.</p>
+    {% endif %}
+</div>
+
+<!-- 🎯 TODAY'S FOCUS -->
+{% if today_focus %}
+<div class="card medium">
+    <h3>🎯 Today’s Focus</h3>
+    <p><strong>{{ today_focus.title }}</strong></p>
+    <p>{{ today_focus.daily_plan }}</p>
+</div>
+{% endif %}
+
+<hr>
+
+<!-- 🔴 OVERDUE -->
+<h2 style="color:red;">⏰ Overdue</h2>
+{% for task in overdue_tasks %}
+    <div class="card high">
+        <p><strong>📅 Plan:</strong> {{ task.daily_plan }}</p>
+        <h3>{{ task.title }}</h3>
+        <p><strong>Deadline:</strong> {{ task.deadline }}</p>
+        <form method="post" action="{% url 'complete_task' task.id %}">
+            {% csrf_token %}
+            <button type="submit">Mark as Completed</button>
+        </form>
+    </div>
+{% empty %}
+    <p>No overdue tasks 🎉</p>
+{% endfor %}
+
+<hr>
+
+<!-- 🟡 TODAY -->
+<h2>📅 Today</h2>
+{% for task in today_tasks %}
+    <div class="card medium">
+        <p><strong>📅 Plan:</strong> {{ task.daily_plan }}</p>
+        <h3>{{ task.title }}</h3>
+        <form method="post" action="{% url 'complete_task' task.id %}">
+            {% csrf_token %}
+            <button type="submit">Mark as Completed</button>
+        </form>
+    </div>
+{% empty %}
+    <p>No tasks for today</p>
+{% endfor %}
+
+<hr>
+
+<!-- 🟢 UPCOMING -->
+<h2>🔜 Upcoming</h2>
+{% for task in upcoming_tasks %}
+    <div class="card">
+        <p><strong>📅 Plan:</strong> {{ task.daily_plan }}</p>
+        <h3>{{ task.title }}</h3>
+        <p><strong>Deadline:</strong> {{ task.deadline }}</p>
+    </div>
+{% empty %}
+    <p>No upcoming tasks</p>
+{% endfor %}
+
+{% endblock %}

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Planner</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f4f6f8;
+        }
+
+        nav {
+            background: #222;
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav a {
+            color: white;
+            margin-left: 15px;
+            text-decoration: none;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+        }
+
+        .high { color: red; }
+        .medium { color: orange; }
+        .low { color: green; }
+
+        button, a {
+            font-size: 16px;
+        }
+
+        button {
+            padding: 8px 14px;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 600px) {
+            nav {
+                flex-direction: column;
+                align-items: flex-start;
+        }
+
+            nav div {
+                margin-top: 10px;
+            }
+        }
+        @media (max-width: 600px) {
+            .card {
+                padding: 12px;
+        }
+
+            button, a {
+                width: 100%;
+                margin-top: 8px;
+        }
+
+            h2 {
+                font-size: 20px;
+            }
+        }
+    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<script>
+let deferredPrompt;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+
+    const btn = document.createElement('button');
+    btn.innerText = "📲 Install App";
+    btn.style.position = "fixed";
+    btn.style.bottom = "20px";
+    btn.style.right = "20px";
+    btn.style.padding = "10px";
+    btn.style.zIndex = "1000";
+
+    btn.onclick = () => {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+            btn.remove();
+        });
+    };
+
+    document.body.appendChild(btn);
+});
+</script>
+
+<body>
+
+<nav>
+    <strong>📘 Student Planner</strong>
+    <div>
+        {% if user.is_authenticated %}
+            <a href="{% url 'task_list' %}">Dashboard</a>
+            <a href="{% url 'completed_tasks' %}">Completed</a>
+
+            <!-- FIXED LOGOUT (POST, NOT GET) -->
+            <form method="post" action="{% url 'logout' %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit"
+                        style="background:none;border:none;color:white;cursor:pointer;margin-left:15px;">
+                    Logout
+                </button>
+            </form>
+
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'signup' %}">Sign Up</a>
+        {% endif %}
+    </div>
+</nav>
+
+<div class="container">
+    {% block content %}
+    {% endblock %}
+</div>
+
+</body>
+</html>

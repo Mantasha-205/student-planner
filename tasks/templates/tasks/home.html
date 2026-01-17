@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+
+    <h1>📘 Student Planner</h1>
+    <h3 style="color:#555;">Your smart study & task companion</h3>
+
+    <p>
+        Organize assignments, projects, exams, and daily study goals — all in one place.
+    </p>
+
+    <ul>
+        <li>✅ Track deadlines easily</li>
+        <li>🔥 Automatic task priority</li>
+        <li>📊 Smart daily study planning</li>
+        <li>📱 Install as a mobile app (PWA)</li>
+    </ul>
+
+    {% if user.is_authenticated %}
+        <p style="margin-top:20px;">
+            <a href="{% url 'task_list' %}" style="font-weight:bold;">
+                Go to your Tasks →
+            </a>
+        </p>
+    {% else %}
+        <p style="margin-top:20px;color:#555;">
+            Use the navigation above to login or create an account.
+        </p>
+    {% endif %}
+
+</div>
+{% endblock %}
