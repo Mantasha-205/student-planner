@@ -3,3 +3,11 @@ __pycache__/
 db.sqlite3
 .env
 staticfiles/
+
+# Google Drive temp folders
+.tmp.drivedownload/
+.tmp.driveupload/
+
+# Documents / notes
+*.docx
+~$*.docx
